@@ -25,6 +25,6 @@ O SAP é uma aplicação web desenvolvida para otimizar o fluxo de Ajuizamento B
 3. **Cruzamento Relacional:** Desenvolvimento de funções de busca (`find`) no backend para cruzar as abas de Processos, Clientes, Produtos e Unidades, entregando nomes amigáveis para a interface do usuário.
 
 ## 🤝 Autor
-Desenvolvido por **[Seu Nome]**
+Desenvolvido por **Mikaelly Cardoso**
 - [LinkedIn](www.linkedin.com/in/mikaelly-cardoso)
 - [Portfólio Web](https://mikaellycardoso.github.io/mikaelly-cardoso.github.io/)
