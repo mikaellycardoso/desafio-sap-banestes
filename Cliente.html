@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <?!= include('Style'); ?>
+</head>
+
+<body class="bg-slate-100 min-h-screen">
+
+  <div id="splash-screen">
+    <div class="relative">
+      <img src="https://drive.google.com/thumbnail?id=1dUYVTePdtJ2YpZz_R_xtRrrY3w2ht71U&sz=w1000" alt="Banestes" class="h-24 w-auto animate-pulse">
+
+      <div class="absolute inset-0 bg-blue-500/10 rounded-full blur-3xl animate-pulse -z-10"></div>
+    </div>
+    <p class="text-[#003399] font-black text-[11px] tracking-[0.3em] uppercase mt-8 animate-pulse">
+      Carregando...
+    </p>
+  </div>
+
+  <nav class="bg-[#003399] text-white shadow-2xl mb-10 border-b-4 border-[#00a859]">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center relative z-10">
+      <div class="flex items-center gap-6">
+
+        <div class="flex items-center justify-center h-20 w-auto">
+          <img src="https://lh3.googleusercontent.com/d/1BJgEJE7Ovj5G_kC0Z04yUWzqrUPOMrFs" alt="Logo Banestes" class="h-16 w-auto object-contain">
+        </div>
+
+        <div class="h-16 w-[1px] bg-white opacity-20"></div>
+
+        <div>
+          <h1 class="text-3xl font-extrabold leading-none tracking-tighter text-white">SAP</h1>
+          <p class="text-[10px] text-blue-200 uppercase font-bold tracking-widest mt-1">Sistema de Acompanhamento de
+            Processos</p>
+        </div>
+      </div>
+
+      <button onclick="abrirModal()" class="bg-white hover:bg-slate-100 text-[#003399] font-black py-3 px-8 rounded-full text-xs shadow-lg transform transition hover:scale-105 active:scale-95 tracking-widest uppercase">
+        + Nova Solicitação
+      </button>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-6 pb-16">
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="bg-white p-6 rounded-3xl shadow-lg border-l-8 border-[#003399]">
+        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Volume de Processos</p>
+        <h3 class="text-3xl font-black text-slate-900" id="kpi-total">0</h3>
+      </div>
+      <div class="bg-white p-6 rounded-3xl shadow-lg border-l-8 border-[#00a859]">
+        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Exposição Financeira</p>
+        <h3 class="text-3xl font-black text-slate-900" id="kpi-valor">R$ 0,00</h3>
+      </div>
+      <div class="bg-white p-6 rounded-3xl shadow-lg border-l-8 border-amber-400">
+        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Índice de Viabilidade</p>
+        <h3 class="text-3xl font-black text-slate-900" id="kpi-viabilidade">0%</h3>
+      </div>
+    </div>
+
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4 px-2">
+
+      <div class="relative w-full md:w-96 group">
+        <input type="text" id="inputBuscaRapida" onkeyup="filtrar()" oninput="alternarIconeLimpar()" placeholder="Pesquisar cliente, contrato ou unidade..."
+          class="w-full bg-white border border-slate-200 p-3.5 pl-12 pr-10 rounded-2xl shadow-sm outline-none focus:ring-2 focus:ring-blue-400 transition-all text-sm font-medium text-slate-700">
+
+        <div
+          class="absolute left-4 top-3.5 text-slate-300 group-focus-within:text-blue-500 transition-colors pointer-events-none">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+        </div>
+
+        <div id="btn-limpar-busca" onclick="limparBuscaRapida()"
+          class="absolute right-4 top-3.5 text-slate-300 hover:text-rose-500 transition-colors cursor-pointer hidden">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 w-full md:w-auto">
+
+        <button onclick="toggleFiltros()" class="flex items-center justify-center gap-2 text-[#003399] bg-blue-50 hover:bg-blue-100 px-5 py-2.5 rounded-xl font-black text-[10px] transition border border-blue-100 uppercase tracking-widest shadow-sm flex-1 md:flex-auto">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+          </svg>
+          Filtros Avançados
+        </button>
+
+        <div class="relative flex-1 md:flex-auto">
+          <label for="select-ordenacao" class="sr-only">Ordenar por</label>
+          <select id="select-ordenacao" onchange="aplicarOrdenacao()" class="w-full appearance-none text-[#003399] bg-blue-50 hover:bg-blue-100 px-5 py-2.5 pr-10 rounded-xl font-black text-[10px] transition border border-blue-100 uppercase tracking-widest shadow-sm outline-none cursor-pointer">
+            <option value="recente">Mais Recentes</option>
+            <option value="antigo">Mais Antigos</option>
+            <option value="maior_valor">Maior Valor</option>
+            <option value="menor_valor">Menor Valor</option>
+            <option value="cliente_az">Cliente (A - Z)</option>
+            <option value="contrato">Nº Contrato</option>
+          </select>
+          <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-[#003399]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div id="painelFiltros"
+      class="hidden bg-white rounded-3xl shadow-xl p-8 mb-8 border border-slate-100 transform transition relative">
+
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="bg-blue-100 p-2 rounded-lg text-blue-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293.707L3.293 7.293A1 1 0 013 6.586V4z">
+              </path>
+            </svg>
+          </div>
+          <h2 class="font-black text-slate-800 uppercase text-xs tracking-widest">Painel de Filtros Avançados</h2>
+        </div>
+
+        <button onclick="toggleFiltros()" class="text-slate-300 hover:text-rose-500 transition-colors p-2 rounded-full hover:bg-rose-50" title="Recolher Filtros">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+
+        <div class="space-y-1.5">
+          <label for="f-busca-unidade" class="text-[10px] font-bold text-slate-400 uppercase ml-1">Agência / Unidade</label>
+          <input type="text" id="f-busca-unidade" onkeyup="filtrar()" placeholder="Ex: Unidade 3" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-blue-400 outline-none transition text-sm">
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="f-busca-produto" class="text-[10px] font-bold text-slate-400 uppercase ml-1">Produto</label>
+          <input type="text" id="f-busca-produto" onkeyup="filtrar()" placeholder="Ex: PROD_303" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-blue-400 outline-none transition text-sm">
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="f-busca-status" class="text-[10px] font-bold text-slate-400 uppercase ml-1">Status</label>
+          <select id="f-busca-status" onchange="filtrar()" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-blue-400 outline-none cursor-pointer text-sm font-medium text-slate-600">
+            <option value="">Todos os Status</option>
+            <option value="Iniciado">Iniciado</option>
+            <option value="Analisando">Analisando</option>
+            <option value="Pendente">Pendente</option>
+            <option value="Paralisado">Paralisado</option>
+            <option value="Finalizado">Finalizado</option>
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="f-busca-garantia" class="text-[10px] font-bold text-slate-400 uppercase ml-1">Garantia</label>
+          <select id="f-busca-garantia" onchange="filtrar()" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-blue-400 outline-none cursor-pointer text-sm font-medium text-slate-600">
+            <option value="">Todas as Garantias</option>
+            <option value="Nenhuma">Nenhuma</option>
+            <option value="Carro">Carro</option>
+            <option value="Moto">Moto</option>
+            <option value="Imóvel">Imóvel</option>
+            <option value="Equipamento">Equipamento</option>
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="f-busca-min" class="text-[10px] font-bold text-slate-400 uppercase ml-1">Valor Mínimo (R$)</label>
+          <input type="number" id="f-busca-min" onkeyup="filtrar()" placeholder="0,00" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-blue-400 outline-none transition text-sm">
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="f-busca-max" class="text-[10px] font-bold text-slate-400 uppercase ml-1">Valor Máximo (R$)</label>
+          <input type="number" id="f-busca-max" onkeyup="filtrar()" placeholder="999.999" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-blue-400 outline-none transition text-sm">
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="f-busca-data-ini" class="text-[10px] font-bold text-slate-400 uppercase ml-1">Data Inicial (Criação)</label>
+          <input type="date" id="f-busca-data-ini" onchange="filtrar()" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-blue-400 outline-none transition text-sm text-slate-600 cursor-pointer">
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="f-busca-data-fim" class="text-[10px] font-bold text-slate-400 uppercase ml-1">Data Final (Criação)</label>
+          <input type="date" id="f-busca-data-fim" onchange="filtrar()" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-blue-400 outline-none transition text-sm text-slate-600 cursor-pointer">
+        </div>
+
+      </div>
+      <div class="mt-6 flex justify-end border-t border-slate-50 pt-4">
+        <button onclick="limparFiltros()" class="text-slate-400 hover:text-rose-500 font-bold text-[10px] uppercase tracking-widest px-4 transition">Limpar Todos os Filtros</button>
+      </div>
+
+    </div>
+
+    <div
+      class="bg-white rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.15)] border border-slate-200 overflow-hidden">
+      <div class="p-7 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+        <h2 class="font-bold text-slate-900 uppercase text-sm tracking-wider">Listagem de Processos</h2>
+        <span class="text-xs bg-slate-200 text-slate-600 px-3 py-1 rounded-full font-medium" id="contador-processos">Conectando...</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse" id="tabela-sap">
+          <thead>
+            <tr class="text-slate-500 text-[11px] uppercase font-black tracking-widest border-b border-slate-200">
+              <th class="px-5 py-4">Ref. / Contrato</th>
+              <th class="px-5 py-4">Cliente / Agência</th>
+              <th class="px-5 py-4">Produto</th>
+              <th class="px-5 py-4">Valor Atual</th>
+              <th class="px-5 py-4">Garantia</th>
+              <th class="px-5 py-4">Data Criação</th>
+              <th class="px-5 py-4">Status</th>
+              <th class="px-5 py-4 text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="lista-processos" class="divide-y divide-slate-100 relative">
+            <tr>
+              <td colspan="8" class="py-24 text-center">
+                <div class="flex flex-col items-center justify-center gap-5">
+                  <div class="w-14 h-14 border-8 border-slate-200 border-t-[#003399] rounded-full animate-spin"></div>
+                  <p class="text-slate-500 font-semibold text-base tracking-tight">Carregando dados...</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="paginacao-container"
+        class="px-7 py-4 border-t border-slate-100 bg-slate-50 flex justify-between items-center min-h-[60px]">
+      </div>
+    </div>
+  </main>
+
+  <div id="modal"
+    class="fixed inset-0 bg-slate-900/50 hidden flex items-center justify-center backdrop-blur-sm z-50 p-4 transition-opacity duration-300">
+
+    <div
+      class="bg-white w-full max-w-xl rounded-3xl shadow-2xl p-8 md:p-10 transform transition-all border border-slate-100 max-h-[95vh] overflow-y-auto custom-scrollbar">
+
+      <div class="flex justify-between items-start mb-8">
+        <div>
+          <h2 id="modal-titulo" class="text-3xl font-black text-slate-950 tracking-tighter">Novo Registro</h2>
+          <p class="text-slate-500 text-sm mt-1 font-medium">Preencha os dados do processo.</p>
+        </div>
+        <button onclick="fecharModal()" class="text-slate-300 hover:text-rose-500 transition-colors p-2 rounded-full hover:bg-rose-50" title="Fechar">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <form id="form-sap" class="space-y-6">
+        <input type="hidden" id="f-id">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div class="space-y-1.5">
+            <label for="f-cliente" class="text-[10px] font-bold text-slate-400 uppercase ml-1">ID Cliente</label>
+            <input type="text" id="f-cliente" placeholder="Ex: CLI_31" class="w-full bg-slate-50 border border-slate-200 p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-blue-400 uppercase transition">
+          </div>
+          <div class="space-y-1.5">
+            <label for="f-unidade" class="text-[10px] font-bold text-slate-400 uppercase ml-1">ID Unidade</label>
+            <input type="text" id="f-unidade" placeholder="Ex: UNIDADE_3" class="w-full bg-slate-50 border border-slate-200 p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-blue-400 uppercase transition">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div class="space-y-1.5">
+            <label for="f-produto" class="text-[10px] font-bold text-slate-400 uppercase ml-1">ID Produto</label>
+            <input type="text" id="f-produto" placeholder="Ex: PROD_303" class="w-full bg-slate-50 border border-slate-200 p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-blue-400 uppercase transition">
+          </div>
+          <div class="space-y-1.5">
+            <label for="f-contrato" class="text-[10px] font-bold text-slate-400 uppercase ml-1">Nº do Contrato</label>
+            <input type="text" id="f-contrato" placeholder="Ex: 0015001209" class="w-full bg-slate-50 border border-slate-200 p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-blue-400 transition">
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="f-valor" class="text-[10px] font-bold text-slate-400 uppercase ml-1">Valor Atual do Contrato</label>
+          <input type="text" id="f-valor" oninput="mascaraMoeda(event)" placeholder="R$ 0,00" class="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl outline-none focus:ring-2 focus:ring-blue-400 font-black text-xl text-slate-900 transition">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div class="space-y-1.5">
+            <label for="f-garantia" class="text-[10px] font-bold text-slate-400 uppercase ml-1">Garantia</label>
+            <select id="f-garantia" class="w-full bg-slate-50 border border-slate-200 p-3.5 rounded-xl outline-none cursor-pointer">
+              <option value="NENHUMA">Nenhuma</option>
+              <option value="CARRO">Carro</option>
+              <option value="MOTO">Moto</option>
+              <option value="CASA/APARTAMENTO">Casa/Apartamento</option>
+              <option value="EQUIPAMENTO">Equipamento</option>
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label for="f-status" class="text-[10px] font-bold text-slate-400 uppercase ml-1">Status</label>
+            <select id="f-status" class="w-full bg-slate-50 border border-slate-200 p-3.5 rounded-xl outline-none cursor-pointer">
+              <option value="INICIADO">Iniciado</option>
+              <option value="ANALISANDO">Analisando</option>
+              <option value="PENDENTE">Pendente</option>
+              <option value="PARALISADO">Paralisado</option>
+              <option value="FINALIZADO">Finalizado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-4 mt-10 pt-6 border-t border-slate-100">
+          <button type="button" onclick="fecharModal()" class="text-slate-500 font-bold text-sm px-6 py-3 rounded-full hover:bg-slate-100 uppercase tracking-widest text-xs transition">Cancelar</button>
+          <button type="button" onclick="salvar()" class="bg-[#003399] text-white px-10 py-3 rounded-full font-black shadow-lg hover:bg-blue-800 transition transform hover:-translate-y-0.5 uppercase tracking-widest text-xs">Salvar Dados</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let cacheOriginal = [];
+    let dadosAtuais = [];
+    let paginaAtual = 1;
+    const itensPorPagina = 20;
+
+    /**
+     * Função inicial que busca os dados no backend ao carregar a página.
+     * Alimenta as variáveis globais, aplica a ordenação inicial e esconde a tela de carregamento (splash screen).
+     */
+    function carregar() {
+      google.script.run
+        .withSuccessHandler(res => { 
+          cacheOriginal = res; 
+          dadosAtuais = [...res]; 
+          aplicarOrdenacao(true); 
+          
+          const splash = document.getElementById('splash-screen');
+          splash.style.opacity = '0';
+          setTimeout(() => splash.style.display = 'none', 500);
+        })
+        .withFailureHandler(e => alert("Erro crítico: " + e.message))
+        .buscarProcessos();
+    }
+    /**
+     * Converte uma string de data no padrão brasileiro (DD/MM/YYYY) para um Timestamp (milissegundos).
+     * Isso permite fazer comparações matemáticas entre datas (maior, menor, intervalos).
+     */
+function parseDataBrasilParaData(dataStr) {
+      if (!dataStr || dataStr === "---") return null;
+      const partes = dataStr.split(' ')[0].split('/');
+      if (partes.length !== 3) return null;
+      return new Date(partes[2], partes[1] - 1, partes[0]).getTime();
+    }
+    /**
+     * Motor de busca In-Memory. 
+     * Lê todos os campos de pesquisa (rápida e filtros avançados) e filtra o 'cacheOriginal'
+     * verificando múltiplas condições (texto, valores mínimos/máximos e intervalos de datas).
+     */
+    function filtrar() {
+      const getValStr = id => (document.getElementById(id).value || "").toLowerCase().trim();
+      
+      const fBuscaRapida = getValStr('inputBuscaRapida');
+      const fUnidade  = getValStr('f-busca-unidade');
+      const fProduto  = getValStr('f-busca-produto');
+      const fStatus   = getValStr('f-busca-status'); 
+      const fGarantia = getValStr('f-busca-garantia');
+      
+      const valMinStr = document.getElementById('f-busca-min').value;
+      const valMaxStr = document.getElementById('f-busca-max').value;
+      const fMin = valMinStr === "" ? 0 : parseFloat(valMinStr);
+      const fMax = valMaxStr === "" ? Infinity : parseFloat(valMaxStr);
+
+      const dataIniStr = document.getElementById('f-busca-data-ini').value;
+      const dataFimStr = document.getElementById('f-busca-data-fim').value;
+
+      const fDataIni = dataIniStr ? new Date(dataIniStr + "T00:00:00").getTime() : 0;
+      const fDataFim = dataFimStr ? new Date(dataFimStr + "T23:59:59").getTime() : Infinity;
+
+      const filtrados = cacheOriginal.filter(p => {
+        const clienteNome = (p.clienteNome || "").toLowerCase();
+        const contrato    = (p.idContrato || "").toLowerCase();
+        const unidade     = (p.unidadeNome || "").toLowerCase();
+        const produto     = (p.produtoNome || "").toLowerCase();
+        const idProduto   = (p.idProduto || "").toLowerCase();
+        const status      = (p.status || "").toLowerCase().trim();
+        const garantia    = (p.tipoGarantia || "").toLowerCase().trim();
+
+        const bateBuscaRapida = fBuscaRapida === "" || clienteNome.includes(fBuscaRapida) || contrato.includes(fBuscaRapida) || unidade.includes(fBuscaRapida);
+        const bateUnidade  = fUnidade === "" || unidade.includes(fUnidade);
+        const bateProduto  = fProduto === "" || produto.includes(fProduto) || idProduto.includes(fProduto);
+        const bateStatus   = fStatus === "" || status === fStatus || status.includes(fStatus);
+        const bateGarantia = fGarantia === "" || garantia === fGarantia || garantia.includes(fGarantia);
+        const bateValor    = p.valor >= fMin && p.valor <= fMax;
+
+        let bateData = true;
+        if (dataIniStr || dataFimStr) {
+          const dataProcesso = parseDataBrasilParaData(p.dataCriacao);
+          if (dataProcesso === null) {
+            bateData = false;
+          } else {
+            bateData = dataProcesso >= fDataIni && dataProcesso <= fDataFim;
+          }
+        }
+
+        return bateBuscaRapida && bateUnidade && bateProduto && bateStatus && bateGarantia && bateValor && bateData;
+      });
+
+      dadosAtuais = filtrados;
+      aplicarOrdenacao(true);
+    }
+    /**
+     * Limpa todos os campos de filtro e restaura a tabela para exibir todos os dados originais.
+     */
+    function limparFiltros() {
+      document.getElementById('f-busca-unidade').value = "";
+      document.getElementById('f-busca-produto').value = "";
+      document.getElementById('f-busca-status').value = "";
+      document.getElementById('f-busca-garantia').value = "";
+      document.getElementById('f-busca-min').value = "";
+      document.getElementById('f-busca-max').value = "";
+      
+      document.getElementById('f-busca-data-ini').value = "";
+      document.getElementById('f-busca-data-fim').value = "";
+      
+      dadosAtuais = [...cacheOriginal];
+      aplicarOrdenacao(true);
+    }
+    /**
+     * Responsável por "desenhar" os dados na interface. 
+     * Atualiza os KPIs, fatia os dados para a paginação e constrói o HTML da tabela dinamicamente.
+     */
+    function renderizar(dados = dadosAtuais, atualizarKPI = true) {
+      if(atualizarKPI) {
+        const total = dados.length;
+        const valorTotal = dados.reduce((sum, p) => sum + p.valor, 0);
+        const viaveis = dados.filter(p => p.eViavel).length;
+        document.getElementById('kpi-total').innerText = total;
+        document.getElementById('kpi-valor').innerText = valorTotal.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+        document.getElementById('kpi-viabilidade').innerText = total > 0 ? Math.round((viaveis/total)*100) + '%' : '0%';
+      }
+
+      document.getElementById('contador-processos').innerText = `${dados.length} registros`;
+      const tbody = document.getElementById('lista-processos');
+      tbody.innerHTML = ''; 
+
+      const totalItens = dados.length;
+      const totalPaginas = Math.ceil(totalItens / itensPorPagina) || 1;
+      
+      if (paginaAtual > totalPaginas) paginaAtual = totalPaginas;
+
+      const inicio = (paginaAtual - 1) * itensPorPagina;
+      const fim = inicio + itensPorPagina;
+      const dadosPagina = dados.slice(inicio, fim); 
+
+      const estiloStatus = {
+        'INICIADO': { bg: 'bg-slate-100', text: 'text-slate-700' },
+        'ANALISANDO': { bg: 'bg-blue-100', text: 'text-blue-800' },
+        'PENDENTE': { bg: 'bg-amber-100', text: 'text-amber-900' },
+        'PARALISADO': { bg: 'bg-rose-100', text: 'text-rose-900' },
+        'FINALIZADO': { bg: 'bg-emerald-100', text: 'text-emerald-950' }
+      };
+
+      if (dadosPagina.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-12 text-center text-slate-500 font-medium">Nenhum registro encontrado para este filtro.</td></tr>`;
+      } else {
+        dadosPagina.forEach((p, i) => {
+          const tr = document.createElement('tr');
+          tr.className = "hover:bg-blue-50/40 transition-colors border-b border-slate-100 group";
+          
+          const classeValor = p.eViavel ? 'text-slate-950' : 'text-rose-600 font-extrabold';
+          const alertaViabilidade = p.eViavel ? '' : `<span class="relative group/tip inline-block cursor-help ml-1.5 align-middle"><svg class="w-3.5 h-3.5 text-rose-500" fill="currentColor" viewBox="0 0 20 20"><path d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"></path></svg><div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/tip:block w-48 p-2.5 bg-slate-800 text-white text-[10px] rounded-lg shadow-2xl z-50 text-center normal-case font-medium">Valor de dívida inferior a R$ 15.000,00<div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-800"></div></div></span>`;
+          const tagPrioridade = p.prioridadeAlta ? '<div class="mt-1.5"><span class="text-[9px] bg-amber-400 text-[#003399] px-2.5 py-1 rounded font-black tracking-widest italic uppercase">Alta Prioridade</span></div>' : '';
+          const statusUpper = String(p.status).toUpperCase();
+          const statusCss = estiloStatus[statusUpper] || estiloStatus['INICIADO'];
+
+          tr.innerHTML = `
+            <td class="px-5 py-4"><div class="text-sm font-black text-[#003399]">${String(p.idContrato || '').replace(/'/g, '')}</div></td>
+            <td class="px-5 py-4 text-sm font-bold text-slate-800">${p.clienteNome}<div class="text-[10px] text-slate-500 font-semibold tracking-wider mt-0.5">${p.unidadeNome}</div></td>
+            <td class="px-5 py-4 text-sm text-slate-600 font-medium">${p.produtoNome}</td>
+            <td class="px-5 py-4"><div class="${classeValor} text-sm flex items-center">${p.valor.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}${alertaViabilidade}</div></td>
+            <td class="px-5 py-4 text-xs text-slate-700 font-semibold">${p.tipoGarantia}${tagPrioridade}</td>
+            <td class="px-5 py-4 text-[11px] text-slate-500 font-medium">${p.dataCriacao || '---'}</td>
+            <td class="px-5 py-4">
+              <span class="px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest ${statusCss.bg} ${statusCss.text}">${p.status}</span>
+              <div class="text-[9px] text-slate-400 mt-2 font-medium italic">Atualizado: ${p.dataAtualizacao}</div>
+            </td>
+            <td class="px-5 py-4">
+              <div class="flex justify-center gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                <button onclick="abrirModal(${cacheOriginal.indexOf(p)})" class="text-blue-400 hover:text-blue-600 transition transform active:scale-90" title="Editar"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg></button>
+                <button onclick="deletar('${p.id}')" class="text-rose-300 hover:text-rose-500 transition transform active:scale-90" title="Excluir"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+      
+      renderizarPaginacao(totalItens, totalPaginas);
+    }
+    /**
+     * Alterna a visibilidade do botão 'X' (limpar) na barra de pesquisa rápida 
+     * dependendo se há texto digitado ou não.
+     */
+    function alternarIconeLimpar() {
+      const input = document.getElementById('inputBuscaRapida');
+      const btnLimpar = document.getElementById('btn-limpar-busca');
+      
+      if (input.value.length > 0) {
+        btnLimpar.classList.remove('hidden');
+      } else {
+        btnLimpar.classList.add('hidden');
+      }
+    }
+    /**
+     * Esvazia a barra de pesquisa rápida, esconde o ícone 'X' e refaz o filtro.
+     */
+    function limparBuscaRapida() {
+      const input = document.getElementById('inputBuscaRapida');
+      input.value = "";
+      alternarIconeLimpar(); 
+      filtrar(); 
+      input.focus(); 
+    }
+    /**
+     * Constrói os botões de paginação (Anterior / Próxima) com base na quantidade total de itens.
+     */
+    function renderizarPaginacao(total, totalPaginas) {
+      const container = document.getElementById('paginacao-container');
+      if (!container) return;
+
+      if (total === 0) {
+        container.innerHTML = `<span class="text-[11px] text-slate-400 font-semibold tracking-wider uppercase">Sem registros para exibir</span>`;
+        return;
+      }
+
+      const inicioNum = (paginaAtual - 1) * itensPorPagina + 1;
+      const fimNum = Math.min(paginaAtual * itensPorPagina, total);
+
+      container.innerHTML = `
+        <span class="text-[11px] text-slate-500 font-semibold tracking-wider uppercase">
+          Mostrando ${inicioNum} a ${fimNum} de ${total}
+        </span>
+        <div class="flex items-center gap-1">
+          <button onclick="mudarPagina(${paginaAtual - 1})" ${paginaAtual === 1 ? 'disabled' : ''} class="p-2 rounded-lg ${paginaAtual === 1 ? 'text-slate-300 cursor-not-allowed' : 'text-[#003399] hover:bg-blue-50 transition active:scale-95'}">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+          </button>
+          
+          <div class="px-4 py-1.5 bg-white border border-slate-200 rounded-lg shadow-sm text-xs font-black text-slate-700">
+            ${paginaAtual} / ${totalPaginas}
+          </div>
+
+          <button onclick="mudarPagina(${paginaAtual + 1})" ${paginaAtual === totalPaginas ? 'disabled' : ''} class="p-2 rounded-lg ${paginaAtual === totalPaginas ? 'text-slate-300 cursor-not-allowed' : 'text-[#003399] hover:bg-blue-50 transition active:scale-95'}">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+          </button>
+        </div>
+      `;
+    }
+    /**
+     * Atualiza o estado da página atual e solicita uma nova renderização (sem precisar atualizar os KPIs).
+     */
+    function mudarPagina(novaPagina) {
+      paginaAtual = novaPagina;
+      renderizar(dadosAtuais, false); 
+    }
+    /**
+     * Exibe ou oculta a div que contém os inputs de Filtros Avançados.
+     */
+function toggleFiltros() {
+  const painel = document.getElementById('painelFiltros');
+  painel.classList.toggle('hidden');
+}
+/**
+     * Aplica a máscara visual de moeda (R$ 0.000,00) dinamicamente enquanto o usuário digita no formulário.
+     */
+function mascaraMoeda(event) {
+      let v = event.target.value.replace(/\D/g, ""); 
+      if (v === "") {
+        event.target.value = "";
+        return;
+      }
+      v = (parseInt(v) / 100).toFixed(2); 
+      v = v.replace(".", ","); 
+      v = v.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1."); 
+      event.target.value = "R$ " + v;
+    }
+    /**
+     * Abre a janela Modal. Se um índice (idx) for passado, ele pré-preenche o formulário 
+     * com os dados do processo selecionado (Modo Edição). Caso contrário, abre limpo (Modo Criação).
+     */
+    function abrirModal(idx = null) {
+      document.getElementById('form-sap').reset();
+      document.getElementById('f-id').value = '';
+      document.getElementById('f-contrato').value = '';
+      document.getElementById('modal-titulo').innerText = idx !== null ? "Editar Registro" : "Novo Registro";
+      
+      if(idx !== null) {
+        const p = cacheOriginal[idx];
+        document.getElementById('f-id').value = p.id;
+        document.getElementById('f-cliente').value = p.idCliente;
+        document.getElementById('f-unidade').value = p.idUnidade;
+        document.getElementById('f-produto').value = p.idProduto;
+        document.getElementById('f-contrato').value = p.idContrato;
+        
+        let v = Number(p.valor).toFixed(2).replace(".", ",");
+        v = v.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
+        document.getElementById('f-valor').value = "R$ " + v;
+        
+        document.getElementById('f-garantia').value = String(p.tipoGarantia).toUpperCase();
+        document.getElementById('f-status').value = String(p.status).toUpperCase();
+      }
+      document.getElementById('modal').classList.remove('hidden');
+    }
+    /**
+     * Oculta a janela Modal da interface.
+     */
+    function fecharModal() { document.getElementById('modal').classList.add('hidden'); }
+    /**
+     * Captura os dados preenchidos no formulário, converte a moeda de volta para número puro 
+     * e envia o pacote para o backend (salvarProcesso no Apps Script).
+     */
+    function salvar() {
+      const valorString = document.getElementById('f-valor').value;
+      const valorNumerico = parseFloat(valorString.replace(/\D/g, "")) / 100 || 0;
+
+      const p = { 
+        id: document.getElementById('f-id').value, 
+        idCliente: document.getElementById('f-cliente').value.toUpperCase().trim(), 
+        idUnidade: document.getElementById('f-unidade').value.toUpperCase().trim(), 
+        idProduto: document.getElementById('f-produto').value.toUpperCase().trim(), 
+        idContrato: "'" + String(document.getElementById('f-contrato').value).replace(/\D/g, ''), 
+        valor: valorNumerico, 
+        tipoGarantia: document.getElementById('f-garantia').value, 
+        status: document.getElementById('f-status').value 
+      };
+      
+      google.script.run.withSuccessHandler(() => { 
+        fecharModal(); 
+        carregar(); 
+      }).salvarProcesso(p);
+    }
+    /**
+     * Solicita confirmação do usuário e envia o comando de exclusão para o backend.
+     */
+    function deletar(id) {
+      if(confirm('Confirmar exclusão?')) google.script.run.withSuccessHandler(carregar).excluirProcesso(id);
+    }
+
+    window.onload = carregar;
+    /**
+     * Organiza a ordem dos dados no array (dadosAtuais) com base no dropdown de ordenação escolhido.
+     * Pode ser numérico (valor), alfabético (cliente), por identificador (contrato) ou data cronológica.
+     */
+    function aplicarOrdenacao(atualizarKPI = false) {
+      const criterio = document.getElementById('select-ordenacao').value;
+      
+      dadosAtuais.sort((a, b) => {
+        if (criterio === 'maior_valor') return b.valor - a.valor;
+        if (criterio === 'menor_valor') return a.valor - b.valor;
+        
+        if (criterio === 'cliente_az') {
+          const clienteA = String(a.clienteNome || "");
+          const clienteB = String(b.clienteNome || "");
+          return clienteA.localeCompare(clienteB);
+        }
+        
+        if (criterio === 'contrato') {
+          const contratoA = String(a.idContrato || "").replace(/'/g, '');
+          const contratoB = String(b.idContrato || "").replace(/'/g, '');
+          return contratoA.localeCompare(contratoB, undefined, {numeric: true, sensitivity: 'base'});
+        }
+
+        if (criterio === 'recente' || criterio === 'antigo') {
+          const dataA = parseDataBrasilParaData(a.dataCriacao) || 0;
+          const dataB = parseDataBrasilParaData(b.dataCriacao) || 0;
+          
+          if (criterio === 'recente') return dataB - dataA; 
+          if (criterio === 'antigo') return dataA - dataB; 
+        }
+        
+        return 0;
+      });
+      
+      paginaAtual = 1;
+      renderizar(dadosAtuais, atualizarKPI);
+    }
+  </script>
+</body>
+
+</html>
